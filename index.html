@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hometown Hello — AI Curriculum</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --green-dark: #085041;
+    --green-mid: #0F6E56;
+    --navy: #1a2332;
+    --text: #1a2332;
+    --text-muted: #64748b;
+    --bg: #fafaf8;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* Header */
+  .header { background: var(--navy); padding: 24px 20px 20px; position: sticky; top: 0; z-index: 100; }
+  .header-top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .logo { width: 36px; height: 36px; background: var(--green); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .header-text h1 { font-family: 'DM Serif Display', serif; font-size: 18px; color: #fff; font-weight: 400; line-height: 1.2; }
+  .header-text p { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  /* Phase tabs */
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex-shrink: 0; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1.5px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.6); background: transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab.active { background: var(--green); border-color: var(--green); color: #fff; }
+  .tab:hover:not(.active) { border-color: rgba(255,255,255,0.3); color: rgba(255,255,255,0.85); }
+
+  /* Main content */
+  .main { padding: 20px 16px 40px; max-width: 600px; margin: 0 auto; }
+
+  /* Phase hero */
+  .phase-hero { background: var(--surface); border-radius: 16px; padding: 20px; margin-bottom: 16px; border: 1px solid var(--border); }
+  .phase-tag { display: inline-flex; align-items: center; gap: 6px; background: var(--green-light); color: var(--green-dark); font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .phase-title { font-family: 'DM Serif Display', serif; font-size: 22px; font-weight: 400; color: var(--text); margin-bottom: 8px; line-height: 1.2; }
+  .phase-why { font-size: 14px; line-height: 1.65; color: var(--text-muted); margin-bottom: 12px; }
+  .session-pill { display: inline-flex; align-items: center; gap: 5px; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: 12px; color: var(--text-muted); }
+  .session-pill span.dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; display: inline-block; }
+
+  /* Section labels */
+  .section-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 10px; margin-top: 20px; }
+
+  /* Resources */
+  .resources { display: flex; flex-direction: column; gap: 10px; margin-bottom: 4px; }
+  .resource { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; gap: 12px; align-items: flex-start; text-decoration: none; color: inherit; transition: border-color 0.15s, box-shadow 0.15s; }
+  .resource:hover { border-color: var(--green); box-shadow: 0 2px 12px rgba(29,158,117,0.1); }
+  .res-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .res-icon.video { background: #fff0f0; }
+  .res-icon.article { background: #f0f4ff; }
+  .res-body { flex: 1; min-width: 0; }
+  .res-type { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+  .res-type.video { color: #e85d5d; }
+  .res-type.article { color: #4a6cf7; }
+  .res-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; line-height: 1.35; }
+  .res-desc { font-size: 12px; color: var(--text-muted); line-height: 1.4; margin-bottom: 4px; }
+  .res-time { font-size: 11px; font-weight: 500; color: var(--green); }
+  .res-arrow { color: var(--text-muted); font-size: 14px; margin-top: 2px; }
+
+  /* Guide steps */
+  .guide { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 4px; }
+  .guide-header { background: var(--green-light); padding: 12px 16px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--green-dark); }
+  .guide-steps { padding: 0; }
+  .step { display: flex; gap: 12px; padding: 13px 16px; border-bottom: 1px solid var(--border); align-items: flex-start; }
+  .step:last-child { border-bottom: none; }
+  .step-num { width: 22px; height: 22px; background: var(--green-light); color: var(--green-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; margin-top: 1px; }
+  .step-text { font-size: 13px; line-height: 1.5; color: var(--text); }
+
+  /* Project box */
+  .project { background: var(--navy); border-radius: 12px; padding: 18px; margin-bottom: 4px; }
+  .project-lbl { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.5); margin-bottom: 6px; }
+  .project-name { font-family: 'DM Serif Display', serif; font-size: 17px; font-weight: 400; color: #fff; margin-bottom: 8px; line-height: 1.3; }
+  .project-desc { font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.7); }
+
+  /* Done box */
+  .done { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--green); border-radius: 0 12px 12px 0; padding: 14px 16px; margin-bottom: 4px; }
+  .done-lbl { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--green-mid); margin-bottom: 5px; }
+  .done-text { font-size: 13px; line-height: 1.55; color: var(--text); }
+
+  /* Nav */
+  .phase-nav { display: flex; gap: 10px; margin-top: 20px; }
+  .nav-btn { flex: 1; padding: 13px; border-radius: 12px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+  .nav-btn:hover { border-color: #aaa; }
+  .nav-btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+  .nav-btn.primary:hover { background: var(--green-mid); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  /* Progress bar */
+  .progress-bar { height: 3px; background: rgba(255,255,255,0.1); margin-top: 14px; border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width 0.3s ease; }
+
+  /* Footer */
+  .footer { text-align: center; padding: 20px; font-size: 11px; color: var(--text-muted); }
+
+  @media (max-width: 400px) {
+    .phase-title { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">🏡</div>
+    <div class="header-text">
+      <h1>Hometown Hello</h1>
+      <p>AI & Automation Curriculum</p>
+    </div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+</div>
+
+<div class="main" id="main"></div>
+
+<div class="footer">Hometown Hello LLC · Built for Bri</div>
+
+<script>
+const phases = [
+  {
+    num: 1, short: "Foundations", title: "Mental Models + Setup",
+    why: "You need the mental model before touching any tool. This phase is 20% setup, 80% understanding. Once it clicks, everything else makes sense.",
+    session: "2-3 sessions · 30-45 min each",
+    resources: [
+      { type: "video", title: "AI Agents, Clearly Explained", desc: "No fluff. Starts from chatbots you know, builds up to what agents actually are. Perfect first watch.", time: "~15 min", url: "https://www.youtube.com/watch?v=FwOTs4UxQS4" },
+      { type: "video", title: "n8n Quick Start (Official 2025)", desc: "Official n8n beginner video. Watch after the agents video. Shows triggers, actions, and your first workflow.", time: "~15 min", url: "https://www.youtube.com/watch?v=1MwSoB0gnM4" },
+      { type: "article", title: "GitHub for Non-Technical Founders", desc: "Plain English. Explains repos, commits, and pushing code without making you feel dumb.", time: "~8 min read", url: "https://www.bensbites.com/p/github-git-for-non-technical-founders" },
+      { type: "article", title: "What is Vibe Coding? (Sonary)", desc: "Best simple explanation of vibe coding for business owners. Read before Phase 4.", time: "~6 min read", url: "https://sonary.com/content/what-is-vibe-coding-the-non-technical-founders-guide/" }
+    ],
+    guide: [
+      "Watch the AI Agents video. Don't take notes — just absorb the concept.",
+      "Watch the n8n Quick Start. Pause when they show the interface and follow along on your screen.",
+      "Create your free n8n Cloud account at n8n.io. Don't build anything yet.",
+      "Create a free GitHub account. Name your first repo 'hometown-hello-systems'.",
+      "Read the GitHub article. Skim — don't memorize.",
+      "Come back to Claude. Ask to be walked through your first workflow step by step."
+    ],
+    project: { name: "First Live Workflow: Sponsor Inquiry Alert", desc: "Google Form → n8n → email notification. When someone fills out 'I want to learn more', you get an instant alert with their name and business. One 45-min session with Claude guiding you." },
+    done: "n8n is live. One working workflow. You know what a trigger and action are. GitHub repo exists."
+  },
+  {
+    num: 2, short: "n8n Core", title: "Workflow Automation",
+    why: "Every manual step that follows a rule should eventually be a workflow. This phase gives you the skills to build them.",
+    session: "3-4 sessions",
+    resources: [
+      { type: "video", title: "n8n Full Tutorial — AI Agents for Beginners", desc: "32-min deep dive. Watch the first 20 min for Phase 2, save the rest for Phase 3.", time: "~20 min (first half)", url: "https://www.classcentral.com/course/youtube-n8n-full-tutorial-building-ai-agents-in-2025-for-beginners-489930" },
+      { type: "video", title: "n8n Official Beginner Course (9 videos)", desc: "Use as a reference library, not a watch-in-order series. Search the specific topic when you get stuck.", time: "On-demand reference", url: "https://community.n8n.io/t/beginner-course-1-9-introduction-to-automation/48589" },
+      { type: "article", title: "n8n Learning Path (Official Docs)", desc: "The structured path n8n recommends. Bookmark this — it's your reference when you forget how something works.", time: "Reference", url: "https://docs.n8n.io/learning-path/" }
+    ],
+    guide: [
+      "Watch the AI Foundations video (first 20 min). Focus on how data flows between nodes.",
+      "Build a 3-node workflow: trigger → set data → send to Airtable. Claude walks you through it.",
+      "Learn the IF node: branch Eagle Mountain leads from Saratoga Springs leads.",
+      "Build a scheduled trigger: every Monday, pull overdue follow-ups from Airtable.",
+      "Connect n8n to Gmail via OAuth. Test sending an email from a workflow.",
+      "Ask Claude to review your Airtable pipeline and map which workflows to build first."
+    ],
+    project: { name: "Lead Capture → Airtable → Notification Pipeline", desc: "New lead hits your DM or form → n8n catches it → sets Touch 1 date → adds to Airtable Leads → sends you a ping with name, business, and category. No manual data entry ever again." },
+    done: "3+ working workflows. Leads hitting Airtable automatically. You understand triggers, actions, IF logic, and scheduled runs."
+  },
+  {
+    num: 3, short: "AI Agents", title: "Claude + Agent Systems",
+    why: "This is where output gets 10x. An agent writes outreach in your voice, researches businesses, and drafts follow-ups. You review and approve — stop drafting from scratch.",
+    session: "3-4 sessions",
+    resources: [
+      { type: "video", title: "n8n Full Tutorial — AI Agents section (pick up at 20 min)", desc: "Continue from where you left off in Phase 2. Covers adding Claude to your workflows.", time: "~12 min", url: "https://www.classcentral.com/course/youtube-n8n-full-tutorial-building-ai-agents-in-2025-for-beginners-489930" },
+      { type: "article", title: "What Are AI Agents? (Google Cloud)", desc: "Cleanest explanation of agent components: LLM + prompt + tools. Short and useful as reference.", time: "~5 min read", url: "https://cloud.google.com/discover/what-are-ai-agents" },
+      { type: "article", title: "8 Videos to Understand AI Agents (Medium)", desc: "Optional curated video list if Phase 3 concepts feel shaky. Use if you want to go deeper.", time: "Reference", url: "https://medium.com/javarevisited/8-videos-you-need-to-understand-ai-agents-and-the-resources-i-wish-i-had-earlier-93988651460a" }
+    ],
+    guide: [
+      "Get a Claude API key at console.anthropic.com.",
+      "Add an HTTP Request node in n8n that calls the Claude API. Claude gives you the exact JSON.",
+      "Write your first system prompt using your brand voice guide as the base.",
+      "Test it: paste a business name + category, watch it generate a DM in your voice.",
+      "Connect it to Airtable leads so it auto-drafts outreach for each new lead.",
+      "Build a review step: drafts land in a Google Doc for your approval before sending."
+    ],
+    project: { name: "Outreach Message Generator Agent", desc: "New lead added to Airtable → Claude researches them → generates a personalized first-contact DM in your exact voice → draft saved for review. Outreach drafting goes from 10 min to under 1 min per lead." },
+    done: "Working Claude agent generating on-brand DMs. Connected to Airtable. 20 personalized drafts producible in under 10 minutes."
+  },
+  {
+    num: 4, short: "Vibe Coding", title: "Build Tools Without Code",
+    why: "You don't need to be a developer. You need to describe what you want, iterate, and ship. This is how you build internal tools fast using AI as your contractor.",
+    session: "2-3 sessions",
+    resources: [
+      { type: "article", title: "What is Vibe Coding? (Sonary — re-read)", desc: "Re-read the section on writing a good build prompt before starting this phase.", time: "~6 min", url: "https://sonary.com/content/what-is-vibe-coding-the-non-technical-founders-guide/" },
+      { type: "article", title: "Vibe Coding for Founders (JP Morgan)", desc: "Covers the build-and-iterate loop and realistic expectations. Good grounding before you start.", time: "~8 min read", url: "https://www.jpmorgan.com/insights/technology/artificial-intelligence/vibe-coding-a-guide-for-startups-and-founders" },
+      { type: "article", title: "Coding Without Code (Univ. of Cincinnati)", desc: "Best beginner advice: 'start with something that solves a problem you immediately have.'", time: "~5 min read", url: "https://www.uc.edu/news/articles/2026/03/coding-without-code--how-vibe-coding-rewrites-the-rules.html" }
+    ],
+    guide: [
+      "Read the JP Morgan article. Know what vibe coding can and can't do before you build.",
+      "Open Claude.ai. Claude helps you write the exact build prompt for your dashboard.",
+      "Iterate 3 times on the output. Change something small each time. Get comfortable with the loop.",
+      "Deploy to GitHub Pages — free hosting, 5 steps, live in under 10 min. Claude walks you through it.",
+      "Make one edit directly in the HTML file. You only need enough to tweak, not understand everything.",
+      "Commit the change to GitHub. This becomes your habit."
+    ],
+    project: { name: "Sponsor Pipeline Dashboard", desc: "One-page tool showing: sponsors per city, how close you are to 15, follow-up queue, monthly revenue at current count. Deployed free on GitHub Pages. Open it every Monday instead of digging through Airtable." },
+    done: "A live tool on GitHub Pages. At least 3 iterative edits made. You understand the build-describe-iterate loop."
+  },
+  {
+    num: 5, short: "Marketing", title: "Marketing Automation",
+    why: "Social and ads are inconsistent because they depend on you having time. Systems fix that. Note: finish Phase 6 first — sales is more urgent than marketing right now.",
+    session: "3-4 sessions",
+    resources: [
+      { type: "video", title: "Search: 'n8n social media automation 2025' on YouTube", desc: "Find one under 20 min with high views. The concepts are consistent across results.", time: "~15-20 min", url: "https://www.youtube.com/results?search_query=n8n+social+media+automation+2025" },
+      { type: "article", title: "n8n Learning Path (Docs) — Scheduling section", desc: "Reference for building scheduled content workflows. Use when building, not before.", time: "Reference", url: "https://docs.n8n.io/learning-path/" }
+    ],
+    guide: [
+      "Define your Hometown Hello caption formula with Claude: hook → local proof → soft CTA.",
+      "Build a Claude prompt: delivery dates + city + sponsors → outputs 5 draft captions.",
+      "Test it. Edit what feels off. Identify the pattern of what needs changing.",
+      "Build the n8n workflow: every Sunday → trigger → Claude drafts → drops into Google Doc.",
+      "Start with manual copy-paste from the doc to Buffer. Automate the posting step later.",
+      "Ask Claude to write one Meta A/B test brief: two creatives, one variable, tracked in a sheet."
+    ],
+    project: { name: "Weekly Content Engine", desc: "Every Sunday, n8n triggers Claude to draft 5 posts using your voice guide + delivery dates + sponsors. Drafts land in a Google Doc. You spend 20 min editing and approving instead of creating from zero." },
+    done: "Content system running. Posts take 20 min a week to review. One structured Meta A/B test active."
+  },
+  {
+    num: 6, short: "Sales Systems", title: "Lead Pipeline + Outreach",
+    why: "This is the highest-leverage phase for Hometown Hello right now. Sponsor acquisition is the bottleneck. A system that finds, qualifies, and drafts outreach daily without you running it changes everything.",
+    session: "4-5 sessions — most important phase",
+    resources: [
+      { type: "video", title: "Search: 'n8n lead generation airtable 2025' on YouTube", desc: "Find a video showing n8n + Airtable for lead tracking. Under 20 min.", time: "~15-20 min", url: "https://www.youtube.com/results?search_query=n8n+lead+generation+airtable+2025" },
+      { type: "video", title: "n8n Full Tutorial — re-watch the AI agent section", desc: "Go back to the AI Foundations video. By now it'll land differently — you'll see exactly how to apply it to outreach.", time: "~12 min", url: "https://www.classcentral.com/course/youtube-n8n-full-tutorial-building-ai-agents-in-2025-for-beginners-489930" },
+      { type: "article", title: "n8n Docs: Airtable Node Integration", desc: "Reference for reading and writing Airtable fields in workflows. Use when building.", time: "Reference", url: "https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.airtable/" }
+    ],
+    guide: [
+      "Map target categories by city with Claude. Build a priority matrix — which categories first.",
+      "Set up a Google Maps API call in n8n. Pulls local businesses by category and zip code.",
+      "Build the dedup check: before adding a lead, n8n checks if they're already a sponsor or in pipeline.",
+      "Connect Phase 3 agent: new lead added → Claude auto-generates personalized DM draft.",
+      "Build follow-up sequence: Touch 2 fires 5 days after Touch 1 if no status change. Touch 3 on day 10.",
+      "Build reply detection: status changes to 'Responded' in Airtable → sequence pauses automatically."
+    ],
+    project: { name: "Fully Automated Outreach System", desc: "Every weekday: n8n pulls 10 new local businesses in target categories → checks duplicates → Claude drafts personalized DMs → you review a queue → approved messages ready to send. Follow-up sequences run on schedule." },
+    done: "Lead pipeline sourcing, qualifying, and drafting outreach automatically. 50+ leads contactable per week in 30 min of effort."
+  },
+  {
+    num: 7, short: "Operations", title: "Operations Automation",
+    why: "Materials tracking, payment follow-ups, onboarding steps — all rules-based tasks. Rules-based tasks belong in workflows. This phase gets them out of your head.",
+    session: "3-4 sessions",
+    resources: [
+      { type: "video", title: "Search: 'n8n email automation workflow 2025' on YouTube", desc: "Find a short video showing n8n sending conditional emails based on data. Core pattern for reminders.", time: "~15 min", url: "https://www.youtube.com/results?search_query=n8n+email+automation+workflow+2025" },
+      { type: "article", title: "n8n Docs: Airtable Node", desc: "Reference for reading/writing Airtable fields in workflows. Bookmark this.", time: "Reference", url: "https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.airtable/" }
+    ],
+    guide: [
+      "Add a 'Materials on Hand (months)' field to your Airtable Sponsors table. Fill it in for current sponsors.",
+      "Build weekly check: n8n reads the field every Monday → below 3 months → queues a restock email.",
+      "Build payment follow-up: invoice 7 days overdue → n8n sends a friendly nudge in your voice.",
+      "Build onboarding checklist trigger: new sponsor added → n8n creates a task list with due dates.",
+      "Build monthly report: end of month → Claude pulls sponsor list → generates summary you send in one click.",
+      "Ask Claude which of these to build first based on your biggest current manual pain."
+    ],
+    project: { name: "Materials Restock Alert System", desc: "Airtable tracks months of materials per sponsor. n8n checks weekly. Below 3 months → auto-generates warm restock email. You approve and send. You stop being the one who has to remember this." },
+    done: "Materials tracking, payment follow-up, and onboarding steps run without you initiating them. You manage exceptions, not routines."
+  },
+  {
+    num: 8, short: "Scaling", title: "Expansion Systems",
+    why: "Right now, adding Lehi means rebuilding everything mentally. This phase makes adding a city a config change, not a new project.",
+    session: "3-4 sessions",
+    resources: [
+      { type: "video", title: "Search: 'n8n variables config workflow 2025' on YouTube", desc: "Find a video on using variables in n8n. This is the pattern for making workflows work across cities.", time: "~15 min", url: "https://www.youtube.com/results?search_query=n8n+variables+config+workflow+2025" },
+      { type: "article", title: "n8n Docs: Global Variables", desc: "Shows how to set city name, delivery date, and targets as variables your workflows pull automatically.", time: "Reference", url: "https://docs.n8n.io/workflows/variables/" }
+    ],
+    guide: [
+      "Audit all existing workflows. Anywhere you see 'Eagle Mountain' typed — that becomes a variable.",
+      "Create a city config: city name, delivery day, target sponsor count, active categories.",
+      "Update your lead sourcing workflow to pull city from config, not hardcoded.",
+      "Build a category availability matrix in Airtable: which slots are open per city at a glance.",
+      "Build the New City Checklist trigger: add a city to config → n8n auto-creates setup tasks.",
+      "Build an expansion dashboard: all cities, sponsor counts vs goals, monthly revenue in one view."
+    ],
+    project: { name: "New City Launch Kit", desc: "Add 'Lehi' to your city config → system creates: Airtable section for Lehi sponsors, lead search for Lehi businesses in open categories, draft outreach campaign, and a Lehi page template. Launch-ready in a day instead of a week." },
+    done: "Adding a new city takes under a day. All workflows run for any city with one config change. Lehi launch is operational."
+  }
+];
+
+let cur = 0;
+
+function renderTabs() {
+  document.getElementById('tabs').innerHTML = phases.map((p, i) =>
+    `<div class="tab ${i===cur?'active':''}" onclick="go(${i})">P${p.num}: ${p.short}</div>`
+  ).join('');
+  document.getElementById('progress').style.width = `${((cur+1)/phases.length)*100}%`;
+}
+
+function renderContent() {
+  const p = phases[cur];
+  const resHtml = p.resources.map(r => `
+    <a class="resource" href="${r.url}" target="_blank" rel="noopener">
+      <div class="res-icon ${r.type}">${r.type==='video'?'▶':'📄'}</div>
+      <div class="res-body">
+        <div class="res-type ${r.type}">${r.type}</div>
+        <div class="res-title">${r.title}</div>
+        <div class="res-desc">${r.desc}</div>
+        <div class="res-time">${r.time}</div>
+      </div>
+      <div class="res-arrow">→</div>
+    </a>
+  `).join('');
+
+  const stepsHtml = p.guide.map((s, i) => `
+    <div class="step">
+      <div class="step-num">${i+1}</div>
+      <div class="step-text">${s}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('main').innerHTML = `
+    <div class="phase-hero">
+      <div class="phase-tag">Phase ${p.num} of 8</div>
+      <div class="phase-title">${p.title}</div>
+      <div class="phase-why">${p.why}</div>
+      <div class="session-pill"><span class="dot"></span> ${p.session}</div>
+    </div>
+
+    <div class="section-label">Watch + Read First</div>
+    <div class="resources">${resHtml}</div>
+
+    <div class="section-label">My Instruction — Do This In Order</div>
+    <div class="guide">
+      <div class="guide-header">Step-by-step with Claude</div>
+      <div class="guide-steps">${stepsHtml}</div>
+    </div>
+
+    <div class="section-label">Phase Project</div>
+    <div class="project">
+      <div class="project-lbl">Build This</div>
+      <div class="project-name">${p.project.name}</div>
+      <div class="project-desc">${p.project.desc}</div>
+    </div>
+
+    <div class="section-label">You're Done When</div>
+    <div class="done">
+      <div class="done-lbl">Definition of Done</div>
+      <div class="done-text">${p.done}</div>
+    </div>
+
+    <div class="phase-nav">
+      <button class="nav-btn" onclick="go(${cur-1})" ${cur===0?'disabled':''}>← Prev</button>
+      <button class="nav-btn primary" onclick="go(${cur+1})" ${cur===phases.length-1?'disabled':''}>Next →</button>
+    </div>
+  `;
+  window.scrollTo(0,0);
+}
+
+function go(i) {
+  if (i < 0 || i >= phases.length) return;
+  cur = i;
+  renderTabs();
+  renderContent();
+}
+
+renderTabs();
+renderContent();
+</script>
+</body>
+</html>
